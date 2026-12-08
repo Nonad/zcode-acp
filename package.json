@@ -1,0 +1,42 @@
+{
+  "name": "@nonad/zcode-acp",
+  "version": "0.1.0",
+  "description": "Standalone ACP v1 bridge for the ZCode app-server",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "zcode-acp": "dist/cli.js"
+  },
+  "exports": "./dist/adapter.js",
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc -p tsconfig.test.json && prettier --check src test package.json tsconfig*.json",
+    "format": "prettier --write src test package.json tsconfig*.json",
+    "test": "tsx --test test/*.test.ts",
+    "prepack": "pnpm build"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.12.1",
+    "zod": "^4.1.0",
+    "uuid": "^13.0.0",
+    "undici": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0",
+    "tsx": "^4.20.0",
+    "prettier": "^3.6.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nonad/zcode-acp.git"
+  }
+}
