@@ -1,8 +1,8 @@
 # ZCode ACP
 
-A standalone TypeScript bridge from ACP v1 to the ZCode app-server. Use the ZCode agent from Octomate or another ACP client without installing Octomate inside the bridge.
+A standalone TypeScript bridge from ACP v1 to the ZCode app-server. Use the ZCode agent from any compatible ACP client.
 
-This is an independent integration, not an official Z.ai SDK. It was extracted from [Octomate](https://github.com/kalynnka/octomate) and retains its AGPL-3.0-only license.
+This is an independent integration, not an official Z.ai SDK. Licensed under AGPL-3.0-only.
 
 ## Install
 
@@ -59,18 +59,6 @@ For a JavaScript ZCode bundle:
 
 `--arg` can be repeated. Input and output are ACP NDJSON over stdio; diagnostics go to stderr. Without `--command`, the bridge searches PATH for `zcode`, then the macOS desktop bundle. Nothing is installed automatically.
 
-For Octomate's ZCode tentacle after the extraction:
-
-```yaml
-tentacles:
-  zcode:
-    type: zcode
-    adapter_command: /path/to/zcode-acp
-    command: /opt/zcode/zcode
-```
-
-Octomate retains ownership of habitats, users and persistence. `catalog_runtime` can independently set `adapter_command`, `command`, `args` and `builtin_config` for host model discovery; sbx execution requires an explicit host catalog runtime. Install the bridge in both the host and guest where needed. Runtime and storage paths are resolved where the bridge executes.
-
 ## Accounts and storage
 
 Personal model providers work without `--account`. For an existing individual Coding Plan login, pass `--account bigmodel` or `--account zai` and `--builtin-config`. Sign in with ZCode first; the bridge does not perform interactive login or modify the saved login. The selected account must have a current Coding Plan and a project token location already provisioned by a ZCode desktop task.
@@ -110,13 +98,13 @@ Goal/workflow continuations, independent import of subagent sessions, local-refe
 
 ### Compatibility extensions
 
-Standard ACP clients can use the normal session methods. These existing optional extensions are retained for Octomate compatibility; they are not standard ACP methods:
+Standard ACP clients can use the normal session methods. The following optional extensions are not standard ACP methods:
 
 - `_zcode/commands`: `{cwd, sessionId?}` returns native slash-command and skill catalogs.
 - `_zcode/compactions`: `{session_id}` returns completed boundary records.
 - `_zcode/fork`: `{session_id, cwd, target_session_id, history?, entity_id?}` returns `{session_id}`. The target must be a UUIDv7; reuse it for the same operation.
-- Prompt content `_meta["octomate.dev/command"]`: `{command_id, arguments?}` dispatches a validated native command identity.
-- Session-info `_meta["octomate.dev/run"]`: upstream turn identity, trace, timestamp, model, permission mode and reported usage. These existing keys remain unchanged so deployed clients retain history and accounting.
+- Prompt metadata can carry `{command_id, arguments?}` to dispatch a validated native command identity.
+- Session-info metadata reports upstream turn identity, trace, timestamp, model, permission mode and reported usage. See the metadata key constants in `src/wire.ts` for the exact wire format.
 
 The exact boundary schemas are in `src/wire.ts` and `src/history.ts`.
 
@@ -130,20 +118,6 @@ pnpm build
 pnpm pack --out zcode-acp.tgz
 ```
 
-Tests cover a real bridge subprocess speaking ACP to a scripted ZCode peer, attachments, streaming, approvals, cancellation, configuration, commands, encrypted credentials, account isolation, fragmented snapshots, SQLite history, artifact containment, fork retry recovery and installation rollback. They use temporary fixtures, not real account credentials or model calls. Octomate additionally keeps Python-client contract and habitat tests in its own repository.
+Tests cover a real bridge subprocess speaking ACP to a scripted ZCode peer, attachments, streaming, approvals, cancellation, configuration, commands, encrypted credentials, account isolation, fragmented snapshots, SQLite history, artifact containment, fork retry recovery and installation rollback. They use temporary fixtures, not real account credentials or model calls.
 
 A passing scripted test does not establish live model behavior. This extraction has not requalified authenticated model calls, SRT confinement, sbx VM restart, a fresh full ZCode source build, or Windows deployment.
-
-### Octomate CI and sandbox images
-
-Octomate CI needs a `ZCODE_ACP_TOKEN` Actions secret with read access to this private repository. The normal Octomate repository token does not automatically grant cross-repository access. No secret is included in this project.
-
-The updated Octomate sandbox Dockerfile accepts this checkout as a named BuildKit context:
-
-```sh
-docker buildx build \
-  --build-context zcode_acp=/absolute/path/to/zcode-acp \
-  -f images/sandbox/Dockerfile .
-```
-
-The independent checkout is built and copied into the image; no GitHub credentials are embedded in image layers. Keep the source checkout fixed to a reviewed revision for reproducible builds.
