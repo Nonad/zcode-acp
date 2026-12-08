@@ -6,10 +6,10 @@ This is an independent integration, not an official Z.ai SDK. Licensed under AGP
 
 ## Install
 
-Requires Node.js 24, Git and pnpm 11.25.0 to build this repository. The runtime package requires Node.js 24 but does not require Python. This repository is private: authenticate with an account granted access before cloning. No public npm release is currently available.
+Requires Node.js 24, Git and pnpm 11.25.0 to build this repository. The runtime package requires Node.js 24 but does not require Python. No public npm release is currently available.
 
 ```sh
-gh repo clone Nonad/zcode-acp
+git clone https://github.com/Nonad/zcode-acp.git
 cd zcode-acp
 pnpm install --frozen-lockfile
 pnpm check
@@ -120,4 +120,8 @@ pnpm pack --out zcode-acp.tgz
 
 Tests cover a real bridge subprocess speaking ACP to a scripted ZCode peer, attachments, streaming, approvals, cancellation, configuration, commands, encrypted credentials, account isolation, fragmented snapshots, SQLite history, artifact containment, fork retry recovery and installation rollback. They use temporary fixtures, not real account credentials or model calls.
 
-A passing scripted test does not establish live model behavior. This extraction has not requalified authenticated model calls, SRT confinement, sbx VM restart, a fresh full ZCode source build, or Windows deployment.
+Before the TypeScript migration, the original adapter passed live model checks for tools, approvals, cancellation, session recovery and independent forks, including native, SRT and sbx execution. These results remain a historical baseline; they do not establish that every migrated path has been requalified.
+
+On 2026-12-08, the packaged TypeScript bridge passed a live smoke test on macOS with ZCode CLI 0.18.3 and a SiliconFlow personal API provider using DeepSeek-V4.1-Flash. The test verified ACP initialization, session creation, model selection, disabling thinking, streamed text, normal turn completion, usage reporting and session closure. It made one reported model request and did not invoke tools.
+
+Post-migration live checks have not requalified Coding Plan authentication, tool approvals, cancellation, session recovery, forks, SRT confinement, sbx VM restart, a fresh full ZCode source build or Windows deployment. Scripted tests and the smoke test above should be read within those limits.
